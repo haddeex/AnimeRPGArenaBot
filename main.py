@@ -154,9 +154,27 @@ class CodeInput(BaseModel):
     coins:int=0; gems:int=0; xp:int=0; item_reward:str=""
     starts_at:Optional[str]=None; expires_at:Optional[str]=None; max_claims:int=0
 
-@app.get("/",response_class=HTMLResponse)
-def home(): return open("app/static/index.html",encoding="utf-8").read()
-app.mount("/static",StaticFiles(directory="app/static"),name="static")
+BASE_DIR = Path(__file__).resolve().parent
+
+STATIC_DIR = BASE_DIR / "app" / "static"
+
+if not STATIC_DIR.is_dir():
+    STATIC_DIR = BASE_DIR / "static"
+
+if not STATIC_DIR.is_dir():
+    raise RuntimeError(
+        "Static folder missing! Create static folder and upload index.html, admin.html and style.css."
+    )
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(STATIC_DIR)),
+    name="static"
+)
 
 @app.post("/api/bootstrap")
 def bootstrap(b:AuthBody):
