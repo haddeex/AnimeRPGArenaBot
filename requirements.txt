@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg==3.2.3
+python-dotenv
+httpx
